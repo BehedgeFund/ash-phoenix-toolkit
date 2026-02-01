@@ -1,0 +1,25 @@
+{
+  "name": "ash-phoenix-toolkit",
+  "version": "1.0.0",
+  "description": "Claude Code plugin dla projektów Elixir/Phoenix z Ash Framework",
+  "author": "BehedgeFund",
+  "repository": "https://github.com/BehedgeFund/ash-phoenix-toolkit",
+  "keywords": ["elixir", "phoenix", "ash", "liveview"],
+  "skills": [
+    "skills/ash-resource",
+    "skills/liveview-component"
+  ],
+  "commands": [
+    "commands/check.md",
+    "commands/doc-generate.md",
+    "commands/test-generate.md"
+  ],
+  "agents": [
+    "agents/test-writer.md"
+  ],
+  "hooks": {
+    "PostToolUse": ["hooks/auto-format.sh"],
+    "PreToolUse": ["hooks/protect-migrations.sh"],
+    "SessionStart": ["hooks/session-context.sh"]
+  }
+}
