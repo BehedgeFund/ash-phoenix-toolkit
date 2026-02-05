@@ -1,7 +1,7 @@
 ---
 name: check
 invocable: true
-description: Uruchamia kompilację i testy. Opcjonalnie filtruje testy po nazwie.
+description: Uruchamia kompilację i testy na żądanie. Opcjonalnie filtruje testy po nazwie.
 ---
 
 # Sprawdzanie projektu

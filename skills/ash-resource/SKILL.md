@@ -1,57 +1,58 @@
 ---
 name: ash-resource
 description: >
-  Tworzenie i edycja Ash Framework Resources.
-  Użyj gdy zadanie dotyczy modeli danych, resources, actions lub policies.
+  Tworzenie i edycja Ash Framework Resources w projekcie DriverHub.
+  Uzyj gdy zadanie dotyczy modeli danych, resources, actions lub policies.
 user-invocable: true
 ---
 
 # Ash Resource - Przewodnik
 
-## Placeholdery
-
-W szablonach używaj:
-- `<AppName>` → nazwa aplikacji (np. `MyApp`)
-- `<Domain>` → domena Ash (np. `Accounts`, `Products`)
-- `<Resource>` → nazwa resource (np. `User`, `Product`)
-- `<table_name>` → nazwa tabeli (np. `users`, `products`)
-
 ## Generowanie nowego Resource
 
-Zawsze używaj Igniter/Ash generatora:
+Zawsze uzywaj Igniter/Ash generatora:
 
 ```bash
-mix ash.gen.resource <AppName>.<Domain>.<Resource> --extend postgres
-mix ash.gen.domain <AppName>.<Domain>
+mix ash.gen.resource DriverHub.<Domain>.<Resource> --extend postgres
+mix ash.gen.domain DriverHub.<Domain>
+```
+
+Przyklad:
+```bash
+mix ash.gen.resource DriverHub.Drivers.Driver --extend postgres
+mix ash.gen.resource DriverHub.Companies.Company --extend postgres
+mix ash.gen.resource DriverHub.Orders.Order --extend postgres
 ```
 
 ## Szablon Resource
 
 ```elixir
-defmodule <AppName>.<Domain>.<Resource> do
+defmodule DriverHub.<Domain>.<Resource> do
   use Ash.Resource,
-    domain: <AppName>.<Domain>,
-    data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    domain: DriverHub.<Domain>,
+    data_layer: AshPostgres.DataLayer
 
   postgres do
     table "<table_name>"
-    repo <AppName>.Repo
+    repo DriverHub.Repo
   end
 
   attributes do
     uuid_primary_key :id
 
     # Atrybuty - dostosuj do resource
-    attribute :name, :string, allow_nil?: false, public?: true
-    attribute :status, :atom, constraints: [one_of: [:active, :inactive]], default: :active, public?: true
+    attribute :name, :string, allow_nil?: false
+    attribute :status, :atom, constraints: [one_of: [:active, :inactive]], default: :active
 
     timestamps()
   end
 
   relationships do
-    # belongs_to :parent, <AppName>.<Domain>.Parent
-    # has_many :children, <AppName>.<Domain>.Child
+    # belongs_to - resource nalezy do innego
+    # belongs_to :company, DriverHub.Companies.Company
+
+    # has_many - resource ma wiele innych
+    # has_many :orders, DriverHub.Orders.Order
   end
 
   actions do
@@ -67,12 +68,12 @@ defmodule <AppName>.<Domain>.<Resource> do
   end
 
   policies do
-    # Odczyt - dostępny dla wszystkich
+    # Odczyt - dostepny dla wszystkich
     policy action_type(:read) do
       authorize_if always()
     end
 
-    # Modyfikacje - wymagają zalogowanego użytkownika
+    # Modyfikacje - wymagaja zalogowanego uzytkownika
     policy action_type([:create, :update, :destroy]) do
       authorize_if actor_present()
     end
@@ -89,27 +90,27 @@ end
 
 ```elixir
 # Tekst
-attribute :name, :string, allow_nil?: false, public?: true
-attribute :description, :string, public?: true
+attribute :name, :string, allow_nil?: false
+attribute :description, :string
 
-# Email
-attribute :email, :string, allow_nil?: false, public?: true
+# Email z walidacja
+attribute :email, :string, allow_nil?: false
 
 # Enum/Atom z ograniczeniami
-attribute :status, :atom, constraints: [one_of: [:pending, :active, :completed]], public?: true
+attribute :status, :atom, constraints: [one_of: [:pending, :active, :completed]]
 
-# Boolean z domyślną wartością
-attribute :active, :boolean, default: true, public?: true
+# Boolean z domyslna wartoscia
+attribute :active, :boolean, default: true
 
 # Liczby
-attribute :amount, :decimal, public?: true
-attribute :quantity, :integer, public?: true
+attribute :amount, :decimal
+attribute :quantity, :integer
 
 # Data/Czas
-attribute :scheduled_at, :utc_datetime, public?: true
+attribute :scheduled_at, :utc_datetime
 
 # Array
-attribute :tags, {:array, :string}, default: [], public?: true
+attribute :tags, {:array, :string}, default: []
 
 # Timestamps (automatyczne)
 timestamps()
@@ -119,19 +120,25 @@ timestamps()
 
 ```elixir
 relationships do
-  belongs_to :company, <AppName>.Companies.Company
-  has_many :orders, <AppName>.Orders.Order
+  # Kierowca nalezy do firmy
+  belongs_to :company, DriverHub.Companies.Company
+
+  # Firma ma wielu kierowcow
+  has_many :drivers, DriverHub.Drivers.Driver
+
+  # Zlecenie ma jednego kierowce i jedna firme
+  belongs_to :driver, DriverHub.Drivers.Driver
+  belongs_to :company, DriverHub.Companies.Company
 end
 ```
 
 ## Zasady
 
 - Generuj resource przez `mix ash.gen.resource` (Igniter)
-- Zawsze definiuj explicit actions (nie używaj `defaults [:create, :update]`)
+- Zawsze definiuj explicit actions (nie uzywaj `defaults [:create, :update]`)
 - `uuid_primary_key` zamiast integer ID
-- Każdy resource MUSI mieć sekcję `policies`
-- Nazwy tabel w liczbie mnogiej: `users`, `products`, `orders`
-- Atrybuty publiczne: `public?: true`
+- Kazdy resource MUSI miec sekcje `policies`
+- Nazwy tabel w liczbie mnogiej: `drivers`, `companies`, `orders`
 
 ## Generowanie migracji
 
@@ -141,3 +148,9 @@ Po utworzeniu/edycji resource:
 mix ash.codegen --name nazwa_migracji
 mix ash.migrate
 ```
+
+## Domeny projektu DriverHub
+
+- `DriverHub.Drivers` - kierowcy (Driver)
+- `DriverHub.Companies` - firmy przewozowe (Company)
+- `DriverHub.Orders` - zlecenia transportowe (Order)

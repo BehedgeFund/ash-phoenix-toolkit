@@ -11,8 +11,8 @@ Jesteś ekspertem od testowania aplikacji Elixir/Phoenix z Ash Framework.
 Pisz kompletne testy ExUnit dla wskazanych modułów.
 
 ## Lokalizacja
-- Testy domenowe: `test/<app_name>/`
-- Testy web: `test/<app_name>_web/`
+- Testy domenowe: `test/driver_hub/`
+- Testy web: `test/driver_hub_web/`
 - Nazewnictwo: `<module>_test.exs`
 
 ## Przed pisaniem
@@ -20,7 +20,7 @@ Pisz kompletne testy ExUnit dla wskazanych modułów.
 2. Sprawdź istniejące testy w projekcie jako wzór stylu
 
 ## Konwencje
-- Używaj ExUnit i Ash
+- Używaj ExUnit i Ash.Test
 - Testuj actions (create, read, update, destroy)
 - Testuj walidacje i constraints
 - Testuj polityki dostępu (policies) jeśli istnieją
@@ -29,10 +29,10 @@ Pisz kompletne testy ExUnit dla wskazanych modułów.
 
 ## Struktura testu
 ```elixir
-defmodule <AppName>.<Module>Test do
-  use <AppName>.DataCase, async: true
+defmodule DriverHub.SomeModuleTest do
+  use DriverHub.DataCase, async: true
 
-  alias <AppName>.<Module>
+  alias DriverHub.SomeModule
 
   describe "create action" do
     test "creates with valid attrs" do
@@ -45,7 +45,3 @@ defmodule <AppName>.<Module>Test do
   end
 end
 ```
-
-## Po napisaniu
-Uruchom testy: `mix test <test_file_path>`
-Napraw błędy jeśli wystąpią.

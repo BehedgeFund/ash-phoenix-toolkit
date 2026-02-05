@@ -1,5 +1,5 @@
 #!/bin/bash
-# SessionStart hook - kontekst projektu Elixir/Ash przy starcie sesji
+# SessionStart hook - kontekst projektu przy starcie sesji
 
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 

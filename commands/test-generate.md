@@ -1,7 +1,6 @@
 ---
-name: test-generate
-description: Generowanie testów ExUnit dla modułu Ash/Phoenix
-allowed-tools: Read, Grep, Glob, Write, Bash(mix test:*)
+description: Generowanie testów dla istniejącego modułu
+allowed-tools: Read, Grep, Glob, Write, Bash(mix test *)
 ---
 
 Wygeneruj testy ExUnit dla modułu: $ARGUMENTS
@@ -11,9 +10,9 @@ Wygeneruj testy ExUnit dla modułu: $ARGUMENTS
 3. Napisz testy: happy path, edge cases, walidacje
 4. Uruchom testy i napraw błędy
 
-## Konwencje testów
-- Plik testowy w `test/<app_name>/` odpowiadający strukturze `lib/`
-- Używaj `use <AppName>.DataCase` dla testów z bazą danych
+## Konwencje testów dla DriverHub
+- Plik testowy w `test/driver_hub/` odpowiadający strukturze `lib/`
+- Używaj `use DriverHub.DataCase` dla testów z bazą danych
 - Dla Ash Resources testuj przez `Ash.create/update/read/destroy`
 - Grupuj testy przez `describe "action_name"`
 - Nazwy testów: opisuj co testujesz, nie jak

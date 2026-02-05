@@ -1,9 +1,9 @@
 ---
 name: liveview-component
+invocable: true
 description: >
-  Tworzenie komponentów LiveView z Ash Framework.
+  Tworzenie komponentów LiveView w projekcie DriverHub.
   Użyj dla formularzy, list, tabel z danymi czasu rzeczywistego.
-user-invocable: true
 ---
 
 # LiveView Component — Przewodnik
@@ -11,12 +11,12 @@ user-invocable: true
 ## Placeholdery
 
 W szablonach używaj:
-- `<AppName>` → nazwa aplikacji (np. `MyApp`)
-- `<AppNameWeb>` → moduł web (np. `MyAppWeb`)
-- `<Domain>` → domena Ash (np. `Accounts`, `Products`)
-- `<Resource>` → nazwa resource (np. `User`, `Product`)
-- `<resource>` → nazwa w lowercase (np. `user`, `product`)
-- `<resources>` → liczba mnoga (np. `users`, `products`)
+- `<AppName>` → nazwa aplikacji (np. `DriverHub`)
+- `<AppNameWeb>` → moduł web (np. `DriverHubWeb`)
+- `<Domain>` → domena Ash (np. `Drivers`, `Companies`, `Orders`)
+- `<Resource>` → nazwa resource (np. `Driver`, `Company`, `Order`)
+- `<resource>` → nazwa w lowercase (np. `driver`, `company`, `order`)
+- `<resources>` → liczba mnoga (np. `drivers`, `companies`, `orders`)
 
 ## Konwencje
 
@@ -133,6 +133,7 @@ defmodule <AppNameWeb>.<Resource>sLive.Index do
     <div id={@id} class="border rounded-lg p-4 flex justify-between items-center">
       <div>
         <p class="font-semibold"><%= @<resource>.name %></p>
+        <%!-- Dodatkowe pola --%>
       </div>
       <div class="flex gap-2">
         <.link patch={~p"/<resources>/#{@<resource>}/edit"} class="text-blue-600 hover:underline">
@@ -207,12 +208,53 @@ defmodule <AppNameWeb>.<Resource>sLive.FormComponent do
             <.input field={@form[:name]} label="Nazwa" />
           </div>
 
+          <%!-- Dodatkowe pola formularza --%>
+
           <div class="flex justify-end gap-2 pt-4">
             <.link patch={@patch} class="btn-secondary">Anuluj</.link>
             <.button type="submit" phx-disable-with="Zapisuję...">Zapisz</.button>
           </div>
         </div>
       </.form>
+    </div>
+    """
+  end
+end
+```
+
+## Widok szczegółów (Show)
+
+```elixir
+defmodule <AppNameWeb>.<Resource>sLive.Show do
+  use <AppNameWeb>, :live_view
+
+  alias <AppName>.<Domain>.<Resource>
+
+  @impl true
+  def mount(%{"id" => id}, _session, socket) do
+    <resource> = Ash.get!(<Resource>, id)
+
+    {:ok,
+     socket
+     |> assign(:page_title, <resource>.name)
+     |> assign(:<resource>, <resource>)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="max-w-2xl mx-auto p-6">
+      <.link navigate={~p"/<resources>"} class="text-blue-600 hover:underline mb-4 block">
+        ← Powrót do listy
+      </.link>
+
+      <div class="bg-white shadow rounded-lg p-6">
+        <h1 class="text-2xl font-bold mb-4"><%= @<resource>.name %></h1>
+
+        <dl class="grid grid-cols-2 gap-4">
+          <%!-- Pola do wyświetlenia --%>
+        </dl>
+      </div>
     </div>
     """
   end
@@ -235,12 +277,101 @@ def handle_event("filter", %{"status" => status}, socket) do
   {:noreply, stream(socket, :<resources>, <resources>, reset: true)}
 end
 
+# Sortowanie
+def handle_event("sort", %{"field" => field}, socket) do
+  <resources> = Ash.read!(<Resource>, query: [sort: [{String.to_atom(field), :asc}]])
+  {:noreply, stream(socket, :<resources>, <resources>, reset: true)}
+end
+
 # Live search
 def handle_event("search", %{"query" => query}, socket) do
   <resources> = Ash.read!(<Resource>, query: [filter: [name: [contains: query]]])
   {:noreply, stream(socket, :<resources>, <resources>, reset: true)}
 end
 ```
+
+## Komponenty funkcyjne
+
+W `lib/<app_name>_web/components/ui_components.ex`:
+
+```elixir
+defmodule <AppNameWeb>.UIComponents do
+  use Phoenix.Component
+
+  attr :status, :atom, required: true
+  def status_badge(assigns) do
+    ~H"""
+    <span class={[
+      "px-2 py-1 rounded-full text-xs font-medium",
+      status_color(@status)
+    ]}>
+      <%= status_label(@status) %>
+    </span>
+    """
+  end
+
+  defp status_color(:active), do: "bg-green-100 text-green-800"
+  defp status_color(:pending), do: "bg-yellow-100 text-yellow-800"
+  defp status_color(:inactive), do: "bg-red-100 text-red-800"
+  defp status_color(_), do: "bg-gray-100 text-gray-800"
+
+  defp status_label(:active), do: "Aktywny"
+  defp status_label(:pending), do: "Oczekujący"
+  defp status_label(:inactive), do: "Nieaktywny"
+  defp status_label(status), do: status
+
+  attr :label, :string, required: true
+  attr :value, :string, required: true
+  def info_row(assigns) do
+    ~H"""
+    <div class="flex justify-between py-2 border-b">
+      <span class="text-gray-500"><%= @label %></span>
+      <span class="font-medium"><%= @value %></span>
+    </div>
+    """
+  end
+
+  attr :empty_message, :string, default: "Brak danych"
+  slot :inner_block, required: true
+  def empty_state(assigns) do
+    ~H"""
+    <div class="text-center py-12 text-gray-500">
+      <p><%= @empty_message %></p>
+      <%= render_slot(@inner_block) %>
+    </div>
+    """
+  end
+end
+```
+
+## Tailwind - przydatne klasy
+
+```elixir
+# Przyciski
+"bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"  # Primary
+"border border-gray-300 px-4 py-2 rounded hover:bg-gray-50"   # Secondary
+"text-red-600 hover:text-red-800"                              # Danger link
+
+# Karty
+"bg-white shadow rounded-lg p-6"
+
+# Formularze
+"w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-500"
+
+# Grid responsywny
+"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+```
+
+## Przykład użycia - Driver
+
+Zamień placeholdery:
+- `<AppName>` → `DriverHub`
+- `<AppNameWeb>` → `DriverHubWeb`
+- `<Domain>` → `Drivers`
+- `<Resource>` → `Driver`
+- `<resource>` → `driver`
+- `<resources>` → `drivers`
+- `<Resources>` → `Kierowcy`
 
 ## Zasady
 

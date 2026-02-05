@@ -1,5 +1,4 @@
 ---
-name: doc-generate
 description: Generowanie dokumentacji dla modułu lub całego projektu
 allowed-tools: Read, Grep, Glob, Write
 ---
